@@ -3,7 +3,6 @@ import numpy as np
 import math
 import time
 from scipy.spatial.transform import Rotation as Rot
-from sympy import public
 
 if __package__:
     from . import config
@@ -190,6 +189,8 @@ class stereo_determine_pose(determine_pose.determine_pose):
             
             cv2.aruco.drawDetectedMarkers(frame_left, [corners_left[left_index]])
             cv2.aruco.drawDetectedMarkers(frame_right, [corners_right[right_index]])
+            vision_helper.draw_marker_id(frame_left, corners_left[left_index], marker_id)
+            vision_helper.draw_marker_id(frame_right, corners_right[right_index], marker_id)
 
             found_markers[marker_id] = {
                 "qr_tvec": center_3d,

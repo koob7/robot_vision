@@ -3,7 +3,6 @@ import numpy as np
 import math
 import time
 from scipy.spatial.transform import Rotation as Rot
-from sympy import public
 
 if __package__:
     from . import config
@@ -115,6 +114,7 @@ class single_determine_pose(determine_pose.determine_pose):
                 qr_tvec.reshape(3, 1),
                 self.marker_length,
             )
+            vision_helper.draw_marker_id(frame, corners[i], qr_id)
 
             found_markers[qr_id] = {
                 "qr_tvec": qr_tvec,

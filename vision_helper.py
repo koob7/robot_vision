@@ -128,6 +128,22 @@ def draw_camera_axes_ui(img):
     cv2.putText(img, "Y", y_end, cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0,255,0), 2)
     cv2.putText(img, "Z", z_end, cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255,0,0), 2)
 
+def draw_marker_id(img, corners, marker_id):
+    corner_points = np.asarray(corners).reshape(-1, 2)
+    top_left = corner_points[np.argmin(corner_points[:, 0] + corner_points[:, 1])]
+    x = max(0, int(top_left[0]))
+    y = max(20, int(top_left[1]) - 10)
+
+    cv2.putText(
+        img,
+        f"ID: {int(marker_id)}",
+        (x, y),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        0.6,
+        (0, 255, 255),
+        2,
+    )
+
 def rot_z(theta):
     return np.array([
         [np.cos(theta), -np.sin(theta), 0],
@@ -166,15 +182,23 @@ corrections = {
     # Z - niebieski
     # Y - zielony
     # X - czerwony
-    # 42: rot_z(np.deg2rad(90)) ,     # QR ID 0 → +90° wokół Z
-    # 53: rot_z(np.deg2rad(90)) @ rot_x(np.deg2rad(90)),
-    # 56: rot_y(np.deg2rad(-90)),
-    # 54: rot_x(np.deg2rad(-90)),
-    59: rot_y(np.deg2rad(-90)) @ rot_z(np.deg2rad(-90)),
-    # 62: rot_x(np.deg2rad(-90)), - jest dobrze naklejony
-    60: rot_z(np.deg2rad(90)) @ rot_y(np.deg2rad(90)),
-    63: rot_x(np.deg2rad(-90)) @ rot_y(np.deg2rad(90)),
-    58: rot_z(np.deg2rad(180)) @ rot_y(np.deg2rad(-90)),
+
+    # 54:                                                #podstawa
+
+    # 64: rot_y(np.deg2rad(-90)) @ rot_z(np.deg2rad(180)), # oś 2 gora
+    61: rot_z(np.deg2rad(90))  @ rot_y(np.deg2rad(90)),  # oś 2 dol
+
+    47: rot_z(np.deg2rad(180)) @ rot_x(np.deg2rad(-90)), #oś 4
+    55: rot_x(np.deg2rad(-90)) @ rot_x(np.deg2rad(180)), #oś 4
+    57: rot_x(np.deg2rad(90))  @ rot_z(np.deg2rad(-90)), #oś 4
+    48: rot_y(np.deg2rad(-90)),                          #oś 4
+
+    59: rot_y(np.deg2rad(-90)) @ rot_z(np.deg2rad(-90)), #kostka
+    58: rot_z(np.deg2rad(180)) @ rot_y(np.deg2rad(-90)), #kostka
+    63: rot_x(np.deg2rad(-90)) @ rot_y(np.deg2rad(90)),  #kostka
+    60: rot_z(np.deg2rad(90))  @ rot_y(np.deg2rad(90)),  #kostka 
+    # 62:                                                #kostka
+
 }
 
 #uwaga - kąty podane są w układzie marker_id1 (bazowego)!!!
