@@ -185,8 +185,8 @@ corrections = {
 
     # 54:                                                #podstawa
 
-    # 64: rot_y(np.deg2rad(-90)) @ rot_z(np.deg2rad(180)), # oś 2 gora
     61: rot_z(np.deg2rad(90))  @ rot_y(np.deg2rad(90)),  # oś 2 dol
+    64: rot_y(np.deg2rad(-90)) @ rot_z(np.deg2rad(180)), # oś 2 gora
 
     47: rot_z(np.deg2rad(180)) @ rot_x(np.deg2rad(-90)), #oś 4
     55: rot_x(np.deg2rad(-90)) @ rot_x(np.deg2rad(180)), #oś 4
@@ -300,6 +300,39 @@ def get_marker_mutal_pose_XYZ(found_markers, pairs):
             np.degrees(angles[0]),
             np.degrees(angles[1]),
             np.degrees(angles[2]),
+        )
+
+    return mutual_poses
+
+def get_marker_mutal_pose_Z(found_markers, pairs):
+    mutual_poses = {}
+
+    for marker_id1, marker_id2 in pairs:
+        if marker_id1 not in found_markers or marker_id2 not in found_markers:
+            mutual_poses[(marker_id1, marker_id2)] = None
+            continue
+
+        home_R = found_markers[marker_id1]["qr_R"]
+        home_tvec = found_markers[marker_id1]["qr_tvec"].reshape(3)
+
+        target_R = found_markers[marker_id2]["qr_R"]
+        target_tvec = found_markers[marker_id2]["qr_tvec"].reshape(3)
+
+        R_mutual = home_R.T @ target_R
+        # T_mutual = target_tvec - home_tvec            # pozycja w układzie kamer
+        T_mutual = home_R.T @ (target_tvec - home_tvec) # pozycja w układzie markera_id1
+
+        theta_z = np.arctan2(R_mutual[1,0], R_mutual[1,1])
+        theta_z_deg = np.degrees(theta_z)
+
+        text = f"T_mutual x {T_mutual[0]:.2f} y {T_mutual[1]:.2f} z {T_mutual[2]:.2f} | R_mutual z:{theta_z_deg:.2f}°"
+        # print(text)
+
+        mutual_poses[(marker_id1, marker_id2)] = (
+            T_mutual[0],
+            T_mutual[1],
+            T_mutual[2],
+            theta_z_deg,
         )
 
     return mutual_poses
